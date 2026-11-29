@@ -1,0 +1,19 @@
+$kind: http-request
+description: |-
+  Returns the details of a specific published course by its ID.
+
+  **Method:** GET  
+  **Endpoint:** `/api/courses/:id`
+
+  **Responses:**
+
+  - `200` — Course found
+      
+  - `400` — Invalid course ID
+      
+  - `404` — Course not found
+      
+  - `500` — Internal server error
+url: "{{URL}}/api/courses/6ac7b15f52b098c0d110ec4d"
+method: GET
+order: 2062440645543414

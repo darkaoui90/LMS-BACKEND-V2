@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{URL}}/api/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\" : \"souad8@gmail.com\" , \r
+
+    \    \"password\" : \"password123\"\r
+
+    }"
+order: 1791558054917

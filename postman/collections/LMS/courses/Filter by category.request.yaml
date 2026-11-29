@@ -1,0 +1,19 @@
+$kind: http-request
+description: |-
+  Returns all published courses belonging to a specific category.
+
+  **Method:** GET  
+  **Endpoint:** `/api/courses?category=JavaScript`
+
+  **Responses:**
+
+  - **200** — Courses returned successfully
+      
+  - **200** — Empty array if no course matches the category
+      
+  - **500** — Internal server error
+url: "{{URL}}/api/courses?category=JavaScript"
+method: GET
+queryParams:
+  category: JavaScript
+order: 4156352451275709

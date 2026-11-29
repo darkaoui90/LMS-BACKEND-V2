@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{URL}}/api/resources/6ac916d3ff956d9d1f7f1d20/6acabdc0795bf43a929b7b8e/resources/6acd184540c168efaa088c1a"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\":\"title updated\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: ""
+order: 1791821686032

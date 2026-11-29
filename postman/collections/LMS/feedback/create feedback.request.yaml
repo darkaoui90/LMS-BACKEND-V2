@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{URL}}/api/feedback"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"learner\": \"6ad9f2886879987943c099b7\",\r
+
+    \    \"course\": \"6ad9f424aee90184a858bf4a\",\r
+
+    \    \"progress\": \"6ad9f9cebd7a44bca5ecb1eb\",\r
+
+    \    \"message\": \"Bon travail, continue tes efforts !\",\r
+
+    \    \"rating\": 5\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{tokentTrainer}}"
+order: 3000

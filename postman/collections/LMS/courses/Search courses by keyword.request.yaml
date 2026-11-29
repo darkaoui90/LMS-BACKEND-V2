@@ -1,0 +1,19 @@
+$kind: http-request
+description: |-
+  Returns all published courses matching a keyword in the title, description, or category.
+
+  **Method:** GET  
+  **Endpoint:** `/api/courses?keyword=JavaScript`
+
+  **Responses:**
+
+  - **200** — Courses returned successfully
+      
+  - **200** — Empty array if no course matches the keyword
+      
+  - **500** — Internal server error
+url: "{{URL}}/api/courses?keyword=javascript"
+method: GET
+queryParams:
+  keyword: javascript
+order: 4458934637599385

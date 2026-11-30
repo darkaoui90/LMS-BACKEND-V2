@@ -2,6 +2,7 @@ import express from "express";
 import {
   getCourses,
   getCourseById,
+  getCourseOutline,
   createCourse,
   updateCourse,
   publishCourse,
@@ -17,6 +18,7 @@ const router = express.Router();
 router.get("/", getCourses);
 
 router.get("/:id", getCourseById);
+router.get("/:courseId/outline", getCourseOutline);
 
 router.get("/:courseId/modules", getModulesByCourse);
 

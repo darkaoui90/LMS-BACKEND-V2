@@ -18,6 +18,10 @@ const courseSchema = new mongoose.Schema(
             type: [String],
             required: true
         },
+        prerequisites: {
+            type: [String],
+            default: []
+        },
 
         level: {
             type: String,

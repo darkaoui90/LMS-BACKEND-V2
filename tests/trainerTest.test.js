@@ -6,6 +6,7 @@ import User from "../src/models/User.js";
 import Course from "../src/models/course.js";
 import Enrollment from "../src/models/Enrollment.js";
 import Progress from "../src/models/progress.js";
+import Module from "../src/models/module.js";
 import { hashPassword } from "../src/utils/jwtHelper.js";
 
 const testRunId = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -202,6 +203,13 @@ describe("Trainer routes", () => {
     expect(courseIds).not.toContain(otherTrainersCourse._id.toString());
   });
 
+  test("public catalog can sort courses by enrollment popularity", async () => {
+    const response = await request(app).get("/api/courses?category=Test&sort=popular");
+    expect(response.statusCode).toBe(200);
+    const ids = response.body.data.courses.map((course) => course._id);
+    expect(ids.indexOf(trainerCourse._id.toString())).toBeLessThan(ids.indexOf(notStartedCourse._id.toString()));
+  });
+
   test("GET /api/trainer/courses/:courseId/learners returns active and completed learners", async () => {
     const response = await request(app)
       .get(`/api/trainer/courses/${trainerCourse._id}/learners`)
@@ -218,6 +226,19 @@ describe("Trainer routes", () => {
     expect(learnerIds).toContain(learners[0]._id.toString());
     expect(learnerIds).toContain(learners[1]._id.toString());
     expect(learnerIds).not.toContain(learners[2]._id.toString());
+    expect(response.body.data.learners.find((item) => item.learner._id === learners[0]._id.toString()).progressPercent).toBe(40);
+  });
+
+  test("trainer sees draft modules in own builder, but not another trainer's", async () => {
+    const module = await Module.create({
+      course: trainerCourse._id, title: "Draft lesson", description: "Work in progress",
+      position: 1, estimatedDuration: 10, status: "draft",
+    });
+    const own = await request(app).get(`/api/trainer/courses/${trainerCourse._id}/modules`).set("Authorization", `Bearer ${trainerToken}`);
+    const other = await request(app).get(`/api/trainer/courses/${otherTrainersCourse._id}/modules`).set("Authorization", `Bearer ${trainerToken}`);
+    expect(own.statusCode).toBe(200);
+    expect(own.body.data.modules.map((item) => item._id)).toContain(module._id.toString());
+    expect(other.statusCode).toBe(403);
   });
 
   test("a trainer cannot view learners in another trainer's course", async () => {
@@ -282,6 +303,7 @@ afterAll(async () => {
     if (courseIds.length) {
       await Progress.deleteMany({ course: { $in: courseIds } });
       await Enrollment.deleteMany({ course: { $in: courseIds } });
+      await Module.deleteMany({ course: { $in: courseIds } });
       await Course.deleteMany({ _id: { $in: courseIds } });
     }
 

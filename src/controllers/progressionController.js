@@ -126,7 +126,7 @@ export const completeModule = async (req, res, next) => {
     }
 
     // 3. Récupérer tous les modules du cours dans l'ordre
-    const allModules = await Module.find({ course: course.id }).sort({
+    const allModules = await Module.find({ course: course.id, status: "published" }).sort({
       position: 1,
     });
     const currentIndex = allModules.findIndex(
@@ -146,7 +146,7 @@ export const completeModule = async (req, res, next) => {
     }
 
     // 5. CONTRÔLE DES RESSOURCES : Toutes les ressources du module doivent être vues
-    const moduleResources = await Resource.find({ module: module.id });
+    const moduleResources = await Resource.find({ module: module.id, status: "published" });
     const allResourcesDone = moduleResources.every((resource) =>
       progress.completedResources.some(
         (rId) => rId.toString() === resource.id.toString(),
@@ -205,17 +205,21 @@ export const getCourseProgression = async (req, res, next) => {
     const learnerId = req.user.id;
 
     // 1. Récupérer le document de progression
-    const progress = await Progress.findOne({
+    let progress = await Progress.findOne({
       learner: learnerId,
       course: courseId,
     });
 
     if (!progress) {
-      return next(new NotFoundError("Progress not found. Please start the course first"));
+      progress = await Progress.findOneAndUpdate(
+        { enrollment: req.enrollment._id },
+        { $setOnInsert: { learner: learnerId, course: courseId, completedResources: [], completedModules: [], percent: 0 } },
+        { upsert: true, returnDocument: "after" },
+      );
     }
 
     // 2. Récupérer tous les modules triés par ordre
-    const allModules = await Module.find({ course: courseId }).sort({
+    const allModules = await Module.find({ course: courseId, status: "published" }).sort({
       position: 1,
     });
 

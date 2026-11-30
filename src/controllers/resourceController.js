@@ -1,10 +1,30 @@
 import Resource from "../models/resource.js";
+import Module from "../models/module.js";
+import Course from "../models/course.js";
+import Enrollment from "../models/Enrollment.js";
+import Progress from "../models/progress.js";
 
 export async function getResourcesByModule(req, res, next) {
     try {
-        const resources = await Resource.find({
-            module: req.params.moduleId
-        }).sort({ position: 1 });
+        const module = await Module.findById(req.params.moduleId);
+        if (!module) return res.status(404).json({ message: "Module not found" });
+        const course = await Course.findById(module.course);
+        if (!course) return res.status(404).json({ message: "Course not found" });
+        if (req.user.role === "learner") {
+            const enrollment = await Enrollment.findOne({ learner: req.user.id, course: course._id, status: "active" });
+            if (!enrollment || module.status !== "published" || course.status !== "published") return res.status(403).json({ message: "Active enrollment required" });
+            const modules = await Module.find({ course: course._id, status: "published" }).sort({ position: 1 });
+            const index = modules.findIndex((item) => item.id === module.id);
+            if (index > 0) {
+                const progress = await Progress.findOne({ learner: req.user.id, course: course._id });
+                if (!progress?.completedModules.some((id) => id.toString() === modules[index - 1].id)) return res.status(403).json({ message: "Complete the previous module first" });
+            }
+        } else if (req.user.role !== "admin" && course.trainer.toString() !== req.user.id) {
+            return res.status(403).json({ message: "Access denied" });
+        }
+        const filter = { module: module._id };
+        if (req.user.role === "learner") filter.status = "published";
+        const resources = await Resource.find(filter).sort({ position: 1 });
 
         res.status(200).json({
             success: true,

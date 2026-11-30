@@ -358,4 +358,15 @@ The learner quiz view does not include correct answers. Quiz submissions are sco
 | `GET` | `/api/trainer/Courses` | Trainer or admin |
 | `GET` | `/api/trainer/courses/:courseId/learners` | Course owner or admin |
 | `GET` | `/api/trainer/statistics` | Trainer |
-| `
+
+### V2 routes and response fields
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| `GET` | `/api/courses/:courseId/outline` | Public; published module details and resource titles only |
+| `GET` | `/api/trainer/courses/:courseId/modules` | Course owner or admin; includes drafts |
+| `GET` | `/api/progress/resources/:resourceId/file` | Enrolled learner; previous modules must be complete |
+
+`GET /api/courses` accepts `keyword`, `category`, `level`, and `sort` (`-createdAt`, `createdAt`, or `popular`). Course details include `trainerName` and an optional `prerequisites` array. `GET /api/trainer/courses/:courseId/learners` includes `progressPercent` for each enrollment. The progression endpoint creates an initial 0% record for an enrolled learner and returns module statuses `accessible`, `in progress`, `done`, and `locked`.
+
+Run `npm test` for the backend suite. `tests/v2Flow.test.js` covers upload, enrollment, duplicate prevention, sequential locking, file access, and progress updates.
